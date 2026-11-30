@@ -11,11 +11,3 @@ Preview mode: tap the compass rose five times.
 Chaos mode: hold the compass rose, or enter ↑ ↑ ↓ ↓ ← → ← → B A on a keyboard. Every opened plate starts moving at once.
 Reduced motion is respected: if your device asks for less animation, the specimens hold still.
 Anatomy
-
-One file, index.html. No build step, no dependencies, no frameworks. Sketches are inline SVG with a turbulence filter for the hand-inked wobble, animated with CSS.
-
-Publishing
-
-Settings → Pages → Deploy from a branch → main, folder / (root).
-
-Made with Claude. Safe travels, Casey.
