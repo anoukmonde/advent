@@ -274,6 +274,27 @@ body.modal-open .critter { display: none; }
 .poster .play { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: rgba(168, 68, 47, .92); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
 .poster .play::after { content: ""; position: absolute; left: 27px; top: 21px; border-style: solid; border-width: 13px 0 13px 21px; border-color: transparent transparent transparent #f8efd9; }
 .poster:focus-visible { outline: 2px solid var(--madder); outline-offset: 3px; }
+/* Gramophone */
+.gramo-row { display: flex; justify-content: center; margin-top: -8px; }
+.gramo { display: inline-flex; align-items: center; gap: 10px; background: none; border: 1px solid transparent; border-radius: 4px; padding: 4px 12px 4px 6px; cursor: pointer; color: var(--sepia); font: 17px var(--font-sc); letter-spacing: .05em; min-height: 44px; }
+.gramo:hover { border-color: rgba(107,82,56,.35); }
+.gramo:focus-visible { outline: 2px solid var(--madder); outline-offset: 2px; }
+.gramo svg { width: 64px; height: 48px; overflow: visible; }
+.gramo .g-notes { fill: var(--sepia); opacity: 0; }
+.gramo .g-disc { transform-box: fill-box; transform-origin: center; }
+.gramo.playing .g-disc { animation: discspin .9s linear infinite; }
+.gramo.playing .g-notes { animation: gnotes 1.6s ease-out infinite; }
+@keyframes discspin { 50% { transform: scaleX(.6); } }
+@keyframes gnotes { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+/* Chaos lights */
+.lights { position: fixed; left: 0; right: 0; top: 0; height: 40px; z-index: 6; pointer-events: none; display: none; }
+body.chaos .lights { display: block; }
+body.chaos .wrap { padding-top: 58px; }
+.lights svg { width: 100%; height: 100%; display: block; }
+.lights .bulb { animation: bulb .5s ease-in-out infinite alternate; }
+.lights .bulb.b2 { animation-delay: .17s; } .lights .bulb.b3 { animation-delay: .34s; }
+@keyframes bulb { from { opacity: 1; } to { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .lights .bulb, .gramo.playing .g-disc, .gramo.playing .g-notes { animation: none; } }
 </style>
 </head>
 <body>
@@ -302,6 +323,21 @@ body.modal-open .critter { display: none; }
     <span class="rule"></span>
   </div>
 
+  <div class="gramo-row">
+    <button class="gramo" id="gramo" type="button" aria-pressed="false" aria-label="Play a Christmas tune">
+      <svg viewBox="0 0 120 90" aria-hidden="true">
+        <g class="g-notes"><text x="96" y="22" font-size="16">♪</text><text x="106" y="14" font-size="13">♫</text></g>
+        <rect x="10" y="58" width="58" height="22" rx="3" fill="#8a6240" stroke="#3b2a1a" stroke-width="2"/>
+        <rect x="14" y="80" width="6" height="5" fill="#3b2a1a"/><rect x="58" y="80" width="6" height="5" fill="#3b2a1a"/>
+        <g class="g-disc"><ellipse cx="34" cy="56" rx="22" ry="5" fill="#3b2a1a"/><ellipse cx="34" cy="56" rx="6" ry="1.6" fill="#a8442f"/></g>
+        <path d="M50 54 L54 40 L62 36" fill="none" stroke="#3b2a1a" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M60 38 C70 30 78 18 82 8 C96 10 108 22 110 38 C98 36 82 40 66 44 Z" fill="#c9962e" stroke="#3b2a1a" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M82 8 C90 16 96 26 98 37" fill="none" stroke="#3b2a1a" stroke-width="1" opacity=".5"/>
+      </svg>
+      <span>Christmas tune</span>
+    </button>
+  </div>
+
   <div id="previewBanner" class="preview-banner" hidden>Preview · tap the compass five times to close</div>
 
   <main class="grid" id="grid" aria-label="Advent calendar doors"></main>
@@ -314,6 +350,7 @@ body.modal-open .critter { display: none; }
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
   <article class="card" id="card"></article>
 </div>
+<div class="lights" id="lights" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -936,9 +973,7 @@ function openCard(day, trigger) {
     const id = ytId(e.video.url);
     const song = e.video.song ? `<p class="alt song">${e.video.song}</p>` : "";
     const src = e.video.embedSrc || (id ? `https://www.youtube-nocookie.com/embed/${id}` : null);
-    if (EMBED && id && IS_SAFARI) {
-      video = `<a class="poster" href="${e.video.url}" target="_blank" rel="noopener" aria-label="Play on YouTube"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><span class="play" aria-hidden="true"></span></a>${song}`;
-    } else if (EMBED && id && !e.video.embedSrc) {
+    if (EMBED && id && !e.video.embedSrc) {
       video = `<div class="player" data-yt="${id}" data-url="${e.video.url}"><div></div></div>${song}`;
     } else if (EMBED && src) {
       video = `<div class="player"><iframe src="${src}" title="${(e.video.label || e.video.song || e.title).replace(/"/g, "&quot;")}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>${song}`;
@@ -963,6 +998,7 @@ function openCard(day, trigger) {
   document.getElementById("xBtn").addEventListener("click", closeCard);
   document.getElementById("xBtn").focus();
   document.body.classList.add("modal-open");
+  if (day === 11) playEmu(); else playDoorChime();
   const pl = document.querySelector(".card .player[data-yt]");
   if (pl) mountPlayer(pl, pl.dataset.yt, pl.dataset.url);
   const card = document.getElementById("card");
@@ -985,23 +1021,31 @@ function loadYT() {
   }
   return ytApiPromise;
 }
+function posterHTML(id, url) {
+  return `<a class="poster" href="${url}" target="_blank" rel="noopener" aria-label="Play on YouTube"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><span class="play" aria-hidden="true"></span></a>`;
+}
 function mountPlayer(wrap, id, url) {
-  let settled = false;
+  let settled = false, stuckTimer = null;
   const fallback = () => {
-    if (!wrap.isConnected) return;
-    wrap.outerHTML = `<div class="watch"><a class="btn" href="${url}" target="_blank" rel="noopener">Watch on YouTube</a></div>`;
+    clearTimeout(stuckTimer);
+    if (wrap.isConnected) wrap.outerHTML = posterHTML(id, url);
   };
-  const timer = setTimeout(() => { if (!settled) { settled = true; fallback(); } }, 12000);
+  const loadTimer = setTimeout(() => { if (!settled) { settled = true; fallback(); } }, 12000);
   loadYT().then(() => {
-    if (!(window.YT && window.YT.Player)) { clearTimeout(timer); settled = true; fallback(); return; }
+    if (!(window.YT && window.YT.Player)) { clearTimeout(loadTimer); settled = true; fallback(); return; }
     new YT.Player(wrap.firstElementChild, {
       videoId: id,
       width: "100%",
       height: "100%",
       playerVars: { rel: 0, playsinline: 1, origin: location.origin },
       events: {
-        onReady: () => { settled = true; clearTimeout(timer); },
-        onError: () => { settled = true; clearTimeout(timer); fallback(); }
+        onReady: () => { settled = true; clearTimeout(loadTimer); },
+        onError: () => { settled = true; clearTimeout(loadTimer); fallback(); },
+        onStateChange: (ev) => {
+          // -1 unstarted, 3 buffering: if a pressed video never actually starts, offer YouTube instead
+          clearTimeout(stuckTimer);
+          if (ev.data === -1 || ev.data === 3) stuckTimer = setTimeout(fallback, 7000);
+        }
       }
     });
   });
@@ -1056,6 +1100,107 @@ document.getElementById("rose").addEventListener("click", () => {
     render();
   }
 });
+
+
+// ---------- Sound (all synthesised, no files) ----------
+let AC = null, MASTER = null, VERB = null;
+function audio() {
+  if (AC) return AC;
+  const C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return null;
+  AC = new C();
+  MASTER = AC.createGain(); MASTER.gain.value = 0.5; MASTER.connect(AC.destination);
+  VERB = AC.createConvolver();
+  const len = Math.floor(AC.sampleRate * 1.4), ir = AC.createBuffer(2, len, AC.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  VERB.buffer = ir;
+  const vg = AC.createGain(); vg.gain.value = 0.22; VERB.connect(vg); vg.connect(MASTER);
+  return AC;
+}
+function unlockAudio() { const a = audio(); if (a && a.state === "suspended") a.resume(); }
+["pointerdown", "keydown", "touchstart"].forEach((ev) => document.addEventListener(ev, unlockAudio, { passive: true }));
+function out() { const g = AC.createGain(); g.connect(MASTER); g.connect(VERB); return g; }
+function tone(f, t0, dur, amp, partials) {
+  const bus = out();
+  partials.forEach(([m, a, dec]) => {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = "sine"; o.frequency.value = f * m;
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(amp * a, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.min(dur, 6 / dec));
+    o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + dur + 0.05);
+  });
+}
+const BELL = [[1, 1, 3.2], [2, .25, 5], [2.76, .18, 7], [5.4, .06, 11]];
+const BOX = [[1, 1, 3.4], [2, .35, 6.5], [3, .12, 10], [4.2, .05, 15]];
+const NOTE = (n) => { const k = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }; let i = 1, acc = 0; if (n[1] === "#") { acc = 1; i = 2; } return 440 * Math.pow(2, (k[n[0]] + acc + 12 * (parseInt(n.slice(i), 10) - 4)) / 12); };
+function ready() { const a = audio(); return a && a.state === "running"; }
+function noiseBurst(t0, dur, amp, freq, q) {
+  const n = AC.createBufferSource(), b = AC.createBuffer(1, Math.ceil(AC.sampleRate * dur), AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  n.buffer = b;
+  const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+  const g = AC.createGain(); g.gain.value = amp;
+  n.connect(f); f.connect(g); g.connect(out()); n.start(t0);
+}
+function whistle(t0, dur, f0, f1, amp) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(amp, t0 + dur * .3); g.gain.linearRampToValueAtTime(0, t0 + dur);
+  o.connect(g); g.connect(out()); o.start(t0); o.stop(t0 + dur + .02);
+}
+function playDoorChime() {
+  if (!ready()) return;
+  const t = AC.currentTime + 0.02;
+  [["G6", 0], ["C7", .14], ["A6", .3]].forEach(([n, d]) => tone(NOTE(n), t + d, 1.2, .14, BELL));
+  for (let k = 0; k < 6; k++) tone(NOTE(k % 2 ? "D7" : "E7"), t + .48 + k * .045, .12, .04, [[1, 1, 30]]);
+}
+function playTui() {
+  if (!ready()) return;
+  const t = AC.currentTime + 0.02;
+  noiseBurst(t, .012, .5, 3000, 1); noiseBurst(t + .08, .012, .5, 3000, 1);
+  whistle(t + .2, .18, 1300, 2700, .12);
+  tone(NOTE("F#6"), t + .45, .9, .14, BELL);
+  whistle(t + .75, .16, 2600, 1700, .1);
+  noiseBurst(t + 1.0, .25, .25, 4000, 2);
+  tone(NOTE("B6"), t + 1.3, .7, .12, BELL);
+}
+function boom(t0, f, dur, amp) {
+  const o = AC.createOscillator(), o2 = AC.createOscillator(), lfo = AC.createOscillator(), lg = AC.createGain();
+  const g = AC.createGain(), lp = AC.createBiquadFilter();
+  o.type = "triangle"; o.frequency.value = f; o2.type = "sine"; o2.frequency.value = f * 2;
+  lfo.frequency.value = 18; lg.gain.value = f * .08; lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+  lp.type = "lowpass"; lp.frequency.value = 900;
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(amp, t0 + dur * .35); g.gain.linearRampToValueAtTime(0, t0 + dur);
+  o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(out());
+  [o, o2, lfo].forEach((x) => { x.start(t0); x.stop(t0 + dur + .02); });
+}
+function playEmu() {
+  if (!ready()) return;
+  const t = AC.currentTime + 0.02;
+  [0, .42, .78, 1.06, 1.28, 1.46, 1.62].forEach((d, k) => boom(t + d, 100 + k * 6, k < 3 ? .3 : .2, .35));
+  boom(t + 1.82, 85, .6, .42);
+  [[196, 2.25], [247, 2.33], [294, 2.41], [392, 2.52]].forEach(([f, d]) => tone(f, t + d, 1.3, .1, BELL));
+}
+const JINGLE = [["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],
+  ["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["E5",1],["D5",1],["D5",1],["E5",1],["D5",2],["G5",2],
+  ["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],
+  ["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["G5",1],["G5",1],["F5",1],["D5",1],["C5",4]];
+const CHORDS = ["C4","C4","C4","C4","F4","C4","G4","G4","C4","C4","C4","C4","F4","C4","G4","C4"];
+let tuneEnd = 0, tuneTimer = null;
+function playJingle(btn) {
+  const a = audio(); if (!a) return;
+  if (a.state === "suspended") a.resume();
+  if (tuneEnd > a.currentTime) { MASTER.gain.setTargetAtTime(0, a.currentTime, .05); setTimeout(() => { MASTER.gain.value = .5; }, 400); tuneEnd = 0; stopGramo(btn); return; }
+  const beat = .24, t0 = a.currentTime + .05; let pos = 0;
+  JINGLE.forEach(([n, b]) => { tone(NOTE(n), t0 + pos, 1.3, .16, BOX); pos += b * beat; });
+  CHORDS.forEach((c, k) => tone(NOTE(c), t0 + k * 4 * beat, 1.6, .06, BOX));
+  tuneEnd = t0 + pos + 1.2;
+  btn.classList.add("playing"); btn.setAttribute("aria-pressed", "true");
+  clearTimeout(tuneTimer); tuneTimer = setTimeout(() => stopGramo(btn), (pos + 1.2) * 1000);
+}
+function stopGramo(btn) { clearTimeout(tuneTimer); btn.classList.remove("playing"); btn.setAttribute("aria-pressed", "false"); }
+document.getElementById("gramo").addEventListener("click", (ev) => playJingle(ev.currentTarget));
 
 // ---------- Wandering critters ----------
 const CRITTER_SVG = {
@@ -1118,18 +1263,18 @@ function runCritter(kind) {
   });
   if (kind === "emu") {
     segs.push(line(start, mid, 90, 2, ".45s"));
-    segs.push({ dur: 2000, pause: true, at: () => ({ x: mid, y: 0 }),
+    segs.push({ dur: 2000, pause: true, start: playEmu, at: () => ({ x: mid, y: 0 }),
       tick: (t) => el.classList.toggle("peering", (t > 0.1 && t < 0.4) || (t > 0.6 && t < 0.9)) });
     segs.push(line(mid, exit, 650, 5, ".14s"));
   } else if (kind === "platypus") {
     const r = Math.min(60, W / 6), cx = mid;
     segs.push(line(start, cx, 110, 1.5, ".3s"));
-    segs.push({ dur: 4200, step: ".22s",
+    segs.push({ dur: 4200, step: ".22s", start: playTui,
       at: (t) => { const a = t * Math.PI * 4; return { x: cx - Math.sin(a) * r, y: -(r - Math.cos(a) * r) * 0.6 }; } });
     segs.push(line(cx, exit, 130, 1.5, ".3s"));
   } else {
     const dist = start - exit, speed = 170;
-    segs.push({ dur: dist / speed * 1000,
+    segs.push({ dur: dist / speed * 1000, mid: playTui,
       at: (t) => { const x = start - dist * t; const hop = Math.abs(Math.sin((start - x) / 110 * Math.PI)); return { x, y: -hop * 55, squash: hop < 0.15 }; } });
   }
   let i = 0, t0 = null, lastX = start;
@@ -1140,10 +1285,12 @@ function runCritter(kind) {
       t0 = now;
       el.classList.toggle("paused", !!sg.pause);
       if (sg.step) el.style.setProperty("--step", sg.step);
+      if (sg.start) sg.start();
     }
     const t = Math.min(1, (now - t0) / sg.dur);
     const p = sg.at(t);
     if (sg.tick) sg.tick(t);
+    if (sg.mid && !sg.midDone && t > .45) { sg.midDone = true; sg.mid(); }
     const dx = p.x - lastX;
     const flip = dx > 0.05 ? -1 : 1;
     if (Math.abs(dx) > 0.05) el.dataset.flip = flip;
@@ -1156,16 +1303,29 @@ function runCritter(kind) {
   }
   requestAnimationFrame(frame);
 }
+function parade() {
+  [["emu", 700], ["platypus", 7000], ["wombat", 14000]].forEach(([k, d]) => setTimeout(() => runCritter(k), d));
+}
 function critterVisit() {
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) return;
-  const kinds = ["emu", "platypus", "wombat"];
-  setTimeout(() => runCritter(kinds[Math.floor(Math.random() * kinds.length)]), 700);
+  parade();
 }
 
+function buildLights() {
+  const W = window.innerWidth, n = Math.max(10, Math.round(W / 34));
+  const cols = ["#a8442f", "#c9962e", "#6f7a45", "#7d9aa0"];
+  let d = "M0 8", bulbs = "";
+  for (let i = 0; i < n; i++) {
+    const x0 = (i / n) * W, x1 = ((i + 1) / n) * W, xm = (x0 + x1) / 2;
+    d += ` Q${xm.toFixed(1)} 26 ${x1.toFixed(1)} 8`;
+    bulbs += `<ellipse class="bulb ${["", "b2", "b3"][i % 3]}" cx="${xm.toFixed(1)}" cy="22" rx="4.5" ry="6.5" fill="${cols[i % 4]}" stroke="#3b2a1a" stroke-width="1"/><rect x="${(xm - 2.5).toFixed(1)}" y="13" width="5" height="4" fill="#3b2a1a"/>`;
+  }
+  document.getElementById("lights").innerHTML = `<svg viewBox="0 0 ${W} 40" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#4d5a2e" stroke-width="2"/>${bulbs}</svg>`;
+}
 function toggleChaos() {
   const on = document.body.classList.toggle("chaos");
-  if (on) ["emu", "platypus", "wombat"].forEach((k, n) => setTimeout(() => runCritter(k), n * 900));
+  if (on) { buildLights(); ["emu", "platypus", "wombat"].forEach((k, n) => setTimeout(() => runCritter(k), n * 900)); }
   toast(on ? "Chaos mode on. Science has gone too far." : "Chaos mode off. Order restored.");
 }
 const KONAMI = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
