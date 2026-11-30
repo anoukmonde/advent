@@ -269,6 +269,11 @@ body.modal-open .critter { display: none; }
 .card.live .art .a-rock, body.chaos .door.opened .mini .a-rock { animation: rock 1.8s ease-in-out infinite alternate; }
 .card.live .art .a-swell, body.chaos .door.opened .mini .a-swell { animation: swell 2s linear infinite; }
 .card.live .art .a-glide, body.chaos .door.opened .mini .a-glide { animation: glide 2s ease-in-out infinite alternate; }
+.poster { position: relative; display: block; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; border: 1px solid var(--sepia-soft); background: var(--sepia); }
+.poster img { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(.25); }
+.poster .play { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; background: rgba(168, 68, 47, .92); box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.poster .play::after { content: ""; position: absolute; left: 27px; top: 21px; border-style: solid; border-width: 13px 0 13px 21px; border-color: transparent transparent transparent #f8efd9; }
+.poster:focus-visible { outline: 2px solid var(--madder); outline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -748,6 +753,7 @@ const SKETCH = {
 
 // ---------- Content ----------
 const EMBED = /github\.io$/.test(location.hostname) || /[?&]embed\b/.test(location.search);
+const IS_SAFARI = /^((?!chrome|chromium|crios|fxios|edg|opr|android).)*safari/i.test(navigator.userAgent);
 const ytId = (u) => { const m = (u || "").match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/); return m && !/results\?/.test(u) ? m[1] : null; };
 const yt = (id) => `https://www.youtube.com/watch?v=${id}`;
 const ytSearch = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
@@ -930,7 +936,9 @@ function openCard(day, trigger) {
     const id = ytId(e.video.url);
     const song = e.video.song ? `<p class="alt song">${e.video.song}</p>` : "";
     const src = e.video.embedSrc || (id ? `https://www.youtube-nocookie.com/embed/${id}` : null);
-    if (EMBED && id && !e.video.embedSrc) {
+    if (EMBED && id && IS_SAFARI) {
+      video = `<a class="poster" href="${e.video.url}" target="_blank" rel="noopener" aria-label="Play on YouTube"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><span class="play" aria-hidden="true"></span></a>${song}`;
+    } else if (EMBED && id && !e.video.embedSrc) {
       video = `<div class="player" data-yt="${id}" data-url="${e.video.url}"><div></div></div>${song}`;
     } else if (EMBED && src) {
       video = `<div class="player"><iframe src="${src}" title="${(e.video.label || e.video.song || e.title).replace(/"/g, "&quot;")}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>${song}`;
