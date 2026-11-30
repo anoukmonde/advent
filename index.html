@@ -754,7 +754,8 @@ const ytSearch = (q) => `https://www.youtube.com/results?search_query=${encodeUR
 
 const DAYS = [
   { d: 1, c: "NZ", title: "NZ mostly has music and cool birds",
-    body: ["Obviously the kiwi, but also the kākāpō, the chunkiest, flightless-est parrot. “Owl-faced soft-feather” for its Latin name, “night parrot” for its Māori one."],
+    body: ["Obviously the kiwi, but also the kākāpō, the chunkiest, flightless-est parrot. “Owl-faced soft-feather” for its Latin name, “night parrot” for its Māori one.",
+           "You should please find a cacao parrot but here's some music to start. NZ labels block embedded videos so sometimes you got to push the button."],
     video: { song: "", url: yt("xQKYUbYGJwE"), q: "" } },
   { d: 2, c: "NZ", title: "Christchurch's Little Big Label",
     body: ["Flying Nun = treasure chest."],
@@ -929,7 +930,9 @@ function openCard(day, trigger) {
     const id = ytId(e.video.url);
     const song = e.video.song ? `<p class="alt song">${e.video.song}</p>` : "";
     const src = e.video.embedSrc || (id ? `https://www.youtube-nocookie.com/embed/${id}` : null);
-    if (EMBED && src) {
+    if (EMBED && id && !e.video.embedSrc) {
+      video = `<div class="player" data-yt="${id}" data-url="${e.video.url}"><div></div></div>${song}`;
+    } else if (EMBED && src) {
       video = `<div class="player"><iframe src="${src}" title="${(e.video.label || e.video.song || e.title).replace(/"/g, "&quot;")}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>${song}`;
     } else {
       video = `<div class="watch"><a class="btn" href="${e.video.url}" target="_blank" rel="noopener">${label}</a></div>${song}`;
@@ -952,10 +955,48 @@ function openCard(day, trigger) {
   document.getElementById("xBtn").addEventListener("click", closeCard);
   document.getElementById("xBtn").focus();
   document.body.classList.add("modal-open");
+  const pl = document.querySelector(".card .player[data-yt]");
+  if (pl) mountPlayer(pl, pl.dataset.yt, pl.dataset.url);
   const card = document.getElementById("card");
   card.classList.add("live");
   typeFig(FIG[day] || "");
   remember(day);
+}
+let ytApiPromise;
+function loadYT() {
+  if (window.YT && window.YT.Player) return Promise.resolve();
+  if (!ytApiPromise) {
+    ytApiPromise = new Promise((resolve) => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (prev) prev(); resolve(); };
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.onerror = () => resolve();
+      document.head.appendChild(tag);
+    });
+  }
+  return ytApiPromise;
+}
+function mountPlayer(wrap, id, url) {
+  let settled = false;
+  const fallback = () => {
+    if (!wrap.isConnected) return;
+    wrap.outerHTML = `<div class="watch"><a class="btn" href="${url}" target="_blank" rel="noopener">Watch on YouTube</a></div>`;
+  };
+  const timer = setTimeout(() => { if (!settled) { settled = true; fallback(); } }, 12000);
+  loadYT().then(() => {
+    if (!(window.YT && window.YT.Player)) { clearTimeout(timer); settled = true; fallback(); return; }
+    new YT.Player(wrap.firstElementChild, {
+      videoId: id,
+      width: "100%",
+      height: "100%",
+      playerVars: { rel: 0, playsinline: 1, origin: location.origin },
+      events: {
+        onReady: () => { settled = true; clearTimeout(timer); },
+        onError: () => { settled = true; clearTimeout(timer); fallback(); }
+      }
+    });
+  });
 }
 let figTimer;
 function typeFig(text) {
