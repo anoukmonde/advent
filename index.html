@@ -223,6 +223,8 @@ body.modal-open { overflow: hidden; }
 @keyframes wave { 0% { opacity: 0; transform: translateX(-4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateX(6px); } }
 @keyframes swing { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
 @keyframes wobble { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes wavearm { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
+.card.live .art .a-wave-arm, body.chaos .door.opened .mini .a-wave-arm { animation: wavearm .7s ease-in-out infinite alternate; }
 @keyframes nod { to { transform: rotate(12deg); } }
 @keyframes draw { from { stroke-dashoffset: 300; } to { stroke-dashoffset: 0; } }
 @keyframes fadein { from { opacity: .2; } to { opacity: 1; } }
@@ -240,6 +242,33 @@ body.modal-open { overflow: hidden; }
 .player { position: relative; aspect-ratio: 16 / 9; width: 100%; background: var(--sepia); border: 1px solid var(--sepia-soft); }
 .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 body.chaos .rose svg { animation: spin 3s linear infinite; }
+.card .body a { color: var(--madder); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* ---- Wandering critters ---- */
+.critter { position: fixed; left: 0; bottom: max(4px, env(safe-area-inset-bottom)); width: min(150px, 36vw); z-index: 5; pointer-events: none; will-change: transform; }
+.critter svg { width: 100%; height: auto; display: block; overflow: visible; }
+.critter .a-leg { animation: leg var(--step, .45s) ease-in-out infinite alternate; }
+.critter .a-leg.d-half { animation-direction: alternate-reverse; }
+.critter .a-step { animation: step var(--step, .3s) ease-in-out infinite alternate; }
+.critter .a-step.d2 { animation-direction: alternate-reverse; }
+.critter .a-tail { animation: wag .5s ease-in-out infinite alternate; }
+.critter .a-ear { animation: ear 2s ease-in-out infinite; }
+.critter .a-twinkle { animation: twinkle .7s ease-in-out infinite alternate; }
+.critter .a-twinkle.d2 { animation-delay: .23s; }
+.critter .a-twinkle.d3 { animation-delay: .46s; }
+.critter .a-flicker { animation: flicker .5s linear infinite; }
+.critter.paused .a-leg, .critter.paused .a-step { animation-play-state: paused; }
+.critter .a-peer { transition: transform .35s ease-in-out; }
+.critter.peering .a-peer { transform: rotate(18deg); }
+body.modal-open .critter { display: none; }
+
+@keyframes flow { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+@keyframes rock { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes swell { from { transform: translateX(0); } to { transform: translateX(-25px); } }
+@keyframes glide { from { transform: translate(0, 0); } to { transform: translate(-10px, -4px); } }
+.card.live .art .a-flow, body.chaos .door.opened .mini .a-flow { stroke-dasharray: 8 12; animation: flow 1.6s linear infinite; }
+.card.live .art .a-rock, body.chaos .door.opened .mini .a-rock { animation: rock 1.8s ease-in-out infinite alternate; }
+.card.live .art .a-swell, body.chaos .door.opened .mini .a-swell { animation: swell 2s linear infinite; }
+.card.live .art .a-glide, body.chaos .door.opened .mini .a-glide { animation: glide 2s ease-in-out infinite alternate; }
 </style>
 </head>
 <body>
@@ -302,6 +331,14 @@ function fluff(cx, cy, rx, ry, n, r) {
   }
   return s + `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#f8efd9"/>`;
 }
+function garland(d, pts) {
+  const cols = ["#a8442f", "#c9962e", "#6f7a45", "#7d9aa0"];
+  let out = `<path d="${d}" fill="none" stroke="#4d5a2e" stroke-width="1.6"/>`;
+  pts.forEach(([x, y], n) => {
+    out += `<ellipse class="a-twinkle ${["", "d2", "d3"][n % 3]}" cx="${x}" cy="${y + 3}" rx="2.6" ry="3.6" fill="${cols[n % 4]}" stroke="#3b2a1a" stroke-width=".8"/>`;
+  });
+  return out;
+}
 let roughN = 0;
 function facets(cx, cy, r, n) {
   const cols = ["#c9962e", "#a8442f", "#7d9aa0", "#6f7a45"];
@@ -331,22 +368,20 @@ const SKETCH = {
     </g>
   `),
   2: svg(`
-    <rect class="o sd" x="26" y="62" width="104" height="62" rx="8"/>
-    <path class="o n" d="M64 62 v-12 h28 v12"/>
-    <line class="o" x1="52" y1="62" x2="52" y2="124"/>
-    <line class="o" x1="104" y1="62" x2="104" y2="124"/>
-    <circle class="o r" cx="78" cy="94" r="13"/>
-    <text class="lbl" x="78" y="98" font-size="10" text-anchor="middle" fill="#f8efd9">1964</text>
-    <g class="a-sway" ${VB(151, 132)}>
-      <rect class="o i" x="146" y="14" width="10" height="64" rx="2"/>
-      <rect class="o i" x="143" y="6" width="16" height="14" rx="3"/>
-      <circle class="o g" cx="151" cy="112" r="21"/>
-      <circle class="o g" cx="151" cy="86" r="15"/>
-      <circle class="o i" cx="151" cy="100" r="6"/>
-      <line class="o" x1="140" y1="120" x2="162" y2="120"/>
+    <path class="o n thin a-twinkle" d="M10 104 h22 M6 116 h26 M14 92 h16"/>
+    <g class="a-bob">
+      <g class="a-flap-l"><path class="o p" d="M84 76 C60 56 36 60 22 70 C36 74 32 82 44 84 C34 90 40 98 52 96 C50 104 62 106 82 94 Z"/></g>
+      <g class="a-flap-r"><path class="o p" d="M116 76 C140 56 164 60 178 70 C164 74 168 82 156 84 C166 90 160 98 148 96 C150 104 138 106 118 94 Z"/></g>
+      <path class="o i" d="M100 44 C88 44 82 56 82 68 L70 122 Q100 132 130 122 L118 68 C118 56 112 44 100 44 Z"/>
+      <path class="o i" d="M82 58 Q82 30 100 30 Q118 30 118 58 L126 80 L114 66 L86 66 L74 80 Z"/>
+      <path class="o p" d="M86 52 Q86 40 100 40 Q114 40 114 52 L114 70 Q100 78 86 70 Z"/>
+      <ellipse class="o sd" cx="100" cy="56" rx="10" ry="12"/>
+      <circle cx="96" cy="54" r="1.6" fill="#3b2a1a"/><circle cx="104" cy="54" r="1.6" fill="#3b2a1a"/>
+      <path class="o n thin" d="M96 61 q4 3 8 0"/>
+      <ellipse class="o p" cx="100" cy="82" rx="14" ry="5"/>
     </g>
-    <text class="lbl a-float" x="116" y="44" font-size="16">♪</text>
-    <text class="lbl a-float d2" x="178" y="40" font-size="14">♫</text>
+    <text class="lbl a-float" x="160" y="30" font-size="16">♪</text>
+    <text class="lbl a-float d2" x="176" y="22" font-size="13">♫</text>
   `),
   3: svg(`
     <g class="a-waddle" ${VB(100, 124)}>
@@ -358,6 +393,7 @@ const SKETCH = {
       <ellipse class="a-uv" cx="100" cy="84" rx="52" ry="26" fill="#6fe3d4"/>
       <path class="o i" d="M54 72 C30 66 12 72 12 82 C12 92 30 96 54 92 Z"/>
       <circle cx="62" cy="74" r="3" fill="#3b2a1a"/>
+      <path class="o r" d="M50 64 C54 46 68 34 88 38 C80 46 80 54 84 62 Z"/><path d="M50 64 Q68 56 86 62" fill="none" stroke="#f8efd9" stroke-width="6" stroke-linecap="round"/><path d="M50 64 Q68 56 86 62" fill="none" stroke="#3b2a1a" stroke-width="1" opacity=".5"/><circle class="o p" cx="88" cy="38" r="4.5"/>
       <g class="a-step"><path class="o b" d="M70 106 l-8 18 h22 l-6 -16"/><path class="o n thin" d="M64 124 l4 -6 l4 6 l4 -6 l4 6"/></g>
       <g class="a-step d2"><path class="o b" d="M120 106 l-4 18 h22 l-8 -18"/><path class="o n thin" d="M118 124 l4 -6 l4 6 l4 -6 l4 6"/></g>
     </g>
@@ -374,39 +410,67 @@ const SKETCH = {
     <path class="o n thin a-twinkle d3" d="M60 58 l5 5 M65 58 l-5 5"/>
   `),
   5: svg(`
-    <g class="a-unroll" ${VB(38, 62)}>
-      <path class="o p" d="M38 28 L176 44 Q190 72 176 104 L38 96 Z"/>
-      <path class="o n thin" d="M62 46 q5 -5 10 0 t10 0 t10 0 M104 50 q5 -5 10 0 t10 0 M138 54 q5 -5 10 0 t10 0"/>
-      <path class="o n thin" d="M62 64 q5 -5 10 0 t10 0 M96 66 q5 -5 10 0 t10 0 t10 0 M140 70 q5 -5 10 0 t10 0"/>
-      <path class="o n thin" d="M62 82 q5 -5 10 0 t10 0 t10 0 M106 84 q5 -5 10 0 t10 0 M144 88 q5 -5 10 0"/>
+    <path d="M-10 44 Q100 4 210 34" fill="none" stroke="#7d9aa0" stroke-width="22" stroke-linecap="round" opacity=".3"/>
+    <g fill="#3b2a1a">
+      <circle class="a-twinkle" cx="24" cy="22" r="2"/><circle class="a-twinkle d2" cx="58" cy="30" r="1.4"/><circle class="a-twinkle d3" cx="92" cy="16" r="2.2"/>
+      <circle class="a-twinkle" cx="128" cy="26" r="1.5"/><circle class="a-twinkle d2" cx="186" cy="14" r="2"/><circle class="a-twinkle d3" cx="40" cy="62" r="1.6"/>
+      <circle class="a-twinkle d2" cx="16" cy="90" r="1.4"/><circle class="a-twinkle" cx="190" cy="70" r="1.6"/>
     </g>
-    <ellipse class="o sd" cx="38" cy="62" rx="14" ry="34"/>
-    <ellipse class="o n" cx="38" cy="62" rx="5" ry="20"/>
-    <g class="a-spin-slow" ${VB(170, 26)}>
-      <circle class="o p" cx="170" cy="17" r="8"/><circle class="o p" cx="179" cy="26" r="8"/><circle class="o p" cx="170" cy="35" r="8"/><circle class="o p" cx="161" cy="26" r="8"/>
-      <circle cx="170" cy="26" r="5" fill="#c9962e"/>
+    <circle class="o g" cx="150" cy="96" r="9"/>
+    <ellipse class="o n thin" cx="150" cy="96" rx="16" ry="4" transform="rotate(-18 150 96)"/>
+    <g class="a-bob">
+      <path class="o p" d="M170 40 C170 30 176 22 180 18 C184 22 190 30 190 40 L190 56 L170 56 Z"/>
+      <path class="o r" d="M170 46 L162 60 L170 58 Z"/><path class="o r" d="M190 46 L198 60 L190 58 Z"/>
+      <circle class="o" cx="180" cy="38" r="4" style="fill:#7d9aa0"/>
+      <path class="o g a-flicker" d="M174 57 Q180 72 186 57 Z" style="transform-box:view-box;transform-origin:180px 57px"/>
     </g>
-    <text class="lbl" x="100" y="126" font-size="12" text-anchor="middle">1893</text>
+    <g class="a-sway" style="transform-box:view-box;transform-origin:96px 86px">
+      <rect class="o b" x="50" y="64" width="84" height="18" rx="4" transform="rotate(-28 92 73)"/>
+      <rect class="o i" x="126" y="58" width="14" height="24" rx="3" transform="rotate(-28 92 73)"/>
+      <rect class="o sd" x="40" y="68" width="12" height="10" rx="2" transform="rotate(-28 92 73)"/>
+    </g>
+    <path class="o n" d="M96 86 L74 134 M96 86 L98 136 M96 86 L120 134"/>
+    <circle class="o i" cx="96" cy="86" r="4"/>
   `),
   6: svg(`
-    <g class="a-spin-slow" ${VB(28, 22)}>${burst(28, 22, 13, 12, "#c9962e")}<circle class="o g" cx="28" cy="22" r="9"/></g>
-    <text class="lbl" x="58" y="28" font-size="12">45 °C</text>
-    <path class="o n thin a-heat" d="M96 40 q4 -5 0 -10 t0 -10 M116 42 q4 -5 0 -10 t0 -10 M136 40 q4 -5 0 -10 t0 -10" style="stroke:#a8442f"/>
-    <rect class="o sd" x="0" y="48" width="200" height="92"/>
-    <path class="o n thin" d="M0 64 q50 6 100 0 t100 0 M0 132 q50 -6 100 0 t100 0" style="opacity:.5"/>
-    <rect class="o i" x="150" y="36" width="20" height="12"/>
-    <rect class="o p" x="152" y="48" width="16" height="30"/>
-    <path class="o p" d="M30 124 V92 Q30 74 50 74 H150 Q166 74 166 90 V124 Z"/>
-    <rect class="o b" x="60" y="104" width="34" height="5"/>
-    <path class="o n" d="M66 109 v15 M88 109 v15"/>
-    <g class="a-swing-lamp" ${VB(132, 74)}>
-      <line class="o thin" x1="132" y1="74" x2="132" y2="88"/>
-      <circle class="o g" cx="132" cy="94" r="6"/>
-      <path class="o n thin" d="M132 100 v8 M132 104 l-8 -4 M132 104 l8 -4" style="opacity:.6"/>
+    <g class="a-sway" style="transform-box:view-box;transform-origin:30px 130px">
+      <path class="o gr" d="M30 130 C26 100 14 80 4 70 C20 74 30 96 32 128 Z"/>
+      <path class="o gr" d="M32 128 C36 96 50 76 62 70 C52 84 42 104 36 130 Z"/>
     </g>
-    <text class="lbl" x="98" y="92" font-size="12" text-anchor="middle">23 °C</text>
-    <ellipse class="o a-shimmer" cx="184" cy="114" rx="9" ry="6" style="fill:#7d9aa0"/>
-    <path class="o n thin" d="M178 112 l6 4 6 -4" style="stroke:#c9962e"/>
+    <g class="a-sway d2" style="transform-box:view-box;transform-origin:176px 130px">
+      <path class="o gr" d="M176 130 C178 100 190 82 198 74 C192 92 184 108 180 130 Z"/>
+      <path class="o gr" d="M174 130 C168 106 156 92 146 86 C160 90 172 106 178 128 Z"/>
+    </g>
+    <line class="o thin" x1="10" y1="130" x2="190" y2="130"/>
+    <g class="a-bob">
+      <rect class="o sd" x="89" y="104" width="9" height="16"/>
+      <rect class="o sd" x="102" y="104" width="9" height="16"/>
+      <path class="o i" d="M86 120 h14 v8 h-17 q-2 -8 3 -8 Z"/>
+      <path class="o i" d="M100 120 h14 q5 0 3 8 h-17 Z"/>
+      <path class="o" d="M84 92 L116 92 L118 108 L102 108 L100 100 L98 108 L82 108 Z" style="fill:#a89a5c"/>
+      <rect class="o" x="76" y="66" width="10" height="26" rx="5" style="fill:#7f8448"/>
+      <rect class="o" x="82" y="62" width="36" height="32" rx="6" style="fill:#7f8448"/>
+      <rect class="o b" x="82" y="88" width="36" height="5"/>
+      <path class="o n thin" d="M86 70 h10 v8 h-10 Z M104 70 h10 v8 h-10 Z M100 62 v26"/>
+      <circle class="o i" cx="96" cy="82" r="3"/><circle class="o i" cx="104" cy="82" r="3"/>
+      <path class="o n thin" d="M90 64 Q100 78 110 64"/>
+      <rect class="o p" x="68" y="88" width="20" height="14" rx="1" transform="rotate(-8 78 95)"/>
+      <path class="o n thin" d="M71 92 l14 -2 M72 97 l10 -1" transform="rotate(-8 78 95)" style="stroke:#a8442f"/>
+      <g class="a-wave-arm" style="transform-box:view-box;transform-origin:116px 68px">
+        <path d="M116 68 L138 52" stroke="#3b2a1a" stroke-width="11" stroke-linecap="round"/>
+        <path d="M116 68 L138 52" stroke="#7f8448" stroke-width="7" stroke-linecap="round"/>
+        <circle class="o sd" cx="140" cy="50" r="4.5"/>
+      </g>
+      <circle class="o sd" cx="100" cy="50" r="12"/>
+      <circle cx="96" cy="50" r="1.4" fill="#3b2a1a"/><circle cx="104" cy="50" r="1.4" fill="#3b2a1a"/>
+      <path class="o n thin" d="M96 55 q4 3 8 0"/>
+      <path class="o sd" d="M84 44 Q85 26 100 26 Q115 26 116 44 Z" style="fill:#d8c79a"/>
+      <rect class="o b" x="85" y="40" width="30" height="4"/>
+      <ellipse class="o" cx="100" cy="44" rx="23" ry="4" style="fill:#d8c79a"/>
+      <circle class="o" cx="100" cy="26" r="2" style="fill:#d8c79a"/>
+    </g>
+    <text class="lbl a-float" x="150" y="34" font-size="15">♪</text>
+    <text class="lbl a-float d2" x="164" y="26" font-size="12">♫</text>
   `),
   7: svg(`
     <path d="M30 26 a12 12 0 1 0 12 16 a9 9 0 1 1 -12 -16 Z" fill="#c9962e" stroke="#3b2a1a" stroke-width="2"/>
@@ -424,16 +488,19 @@ const SKETCH = {
     <path class="o n" d="M84 92 L80 107 M96 95 L98 107 M126 94 L123 106 M138 90 L142 104" style="stroke-width:5"/>
   `),
   8: svg(`
-    <path class="o n" d="M10 128 C55 110 100 92 190 46"/>
-    <path class="o n" d="M95 98 C110 70 120 60 140 50"/>
-    <ellipse class="o gr" cx="45" cy="104" rx="16" ry="7" transform="rotate(-25 45 104)"/>
-    <ellipse class="o gr" cx="150" cy="75" rx="16" ry="7" transform="rotate(30 150 75)"/>
-    <ellipse class="o gr" cx="118" cy="96" rx="15" ry="6" transform="rotate(15 118 96)"/>
-    <ellipse class="o gr" cx="80" cy="76" rx="15" ry="6" transform="rotate(-40 80 76)"/>
-    <g class="a-pulse" ${VB(70, 50)}>${burst(70, 50, 22, 16, "#a8442f")}</g>
-    <g class="a-pulse d2" ${VB(142, 38)}>${burst(142, 38, 20, 14, "#a8442f")}</g>
-    <g class="a-pulse d3" ${VB(176, 92)}>${burst(176, 92, 16, 12, "#a8442f")}</g>
-  `),
+  <path class="o" d="M0 50 L30 22 L52 40 L78 12 L104 38 L126 20 L152 44 L176 24 L200 46 V140 H0 Z" style="fill:#6f7a45;fill-opacity:.55"/>
+  <path class="o p" d="M60 20 L78 12 L90 24 Z"/><path class="o p" d="M166 30 L176 24 L184 32 Z"/>
+  <path class="o" d="M70 40 C40 60 140 64 110 84 C80 104 30 104 60 124 C70 132 90 136 100 140 L150 140 C120 130 90 122 112 104 C140 84 180 76 136 60 C110 50 96 46 84 40 Z" style="fill:#7d9aa0"/>
+  <path class="o n thin a-flow" d="M84 50 C110 58 130 64 118 80 C104 98 70 104 84 120" style="stroke:#f8efd9"/>
+  <path class="o n thin a-flow d2" d="M96 56 C118 62 126 70 114 84" style="stroke:#f8efd9"/>
+  <g class="a-bob">
+    <path class="o b" d="M64 108 Q86 118 108 108 L104 114 Q86 120 68 114 Z"/>
+    <path class="o i" d="M108 108 l6 -6"/>
+    <circle class="o sd" cx="80" cy="104" r="3"/><path class="o n thin" d="M80 107 v4 M84 104 l8 -10"/>
+    <circle class="o sd" cx="94" cy="104" r="3"/><path class="o n thin" d="M94 107 v4"/>
+  </g>
+  <text class="lbl" x="170" y="132" font-size="11" text-anchor="middle">to the sea</text>
+`),
   9: svg(`
     <path class="o gr" d="M0 136 Q100 34 200 136 Z"/>
     <line class="o" x1="100" y1="86" x2="100" y2="40"/>
@@ -470,8 +537,10 @@ const SKETCH = {
         <ellipse class="o b" cx="58" cy="20" rx="11" ry="8"/>
         <path class="o i" d="M48 18 L36 22 L48 24 Z"/>
         <circle cx="57" cy="17" r="2.2" fill="#f8efd9"/>
+        <path class="o r" d="M60 11 L49 3 L50 15 Z"/><path class="o r" d="M60 11 L71 3 L70 15 Z"/><circle class="o r" cx="60" cy="11" r="3"/>
         <ellipse class="o b" cx="108" cy="78" rx="42" ry="28"/>
         <path class="o n thin" d="M80 70 q4 10 0 20 M96 62 q4 12 0 26 M112 60 q4 14 0 30 M128 64 q4 12 0 24 M142 70 q3 8 0 16"/>
+        ${garland("M66 44 Q72 60 82 62 Q98 80 114 70 Q128 86 146 74", [[68, 50], [76, 59], [88, 66], [100, 72], [112, 70], [124, 78], [136, 79], [146, 74]])}
       </g>
       <path class="o n a-leg" ${VB(98, 104)} d="M98 104 L92 132 L82 134 M92 132 L98 134" style="transform-box:view-box;transform-origin:98px 104px"/>
       <path class="o n a-leg d-half" d="M120 104 L130 130 L120 134 M130 130 L138 134" style="transform-box:view-box;transform-origin:120px 104px"/>
@@ -479,21 +548,20 @@ const SKETCH = {
     </g>
   `),
   12: svg(`
-    <g class="a-sway" ${VB(120, 40)}>
-      <path class="o gr" d="M120 40 C150 18 186 26 190 40 C176 54 144 60 120 40 Z"/>
-      <path class="o n thin" d="M124 40 C150 36 170 36 188 40 M146 38 l-6 -8 M162 38 l-4 -9 M150 39 l-4 8 M168 39 l-2 8"/>
-    </g>
-    <g class="a-hop">
-      <ellipse class="o g" cx="92" cy="92" rx="40" ry="32"/>
-      <circle class="o g" cx="70" cy="56" r="22"/>
-      <path class="o r" d="M48 56 L34 61 L48 66 Z"/>
-      <circle cx="64" cy="51" r="3" fill="#3b2a1a"/>
-      <path class="o n thin" d="M72 34 q-2 -10 6 -14 M78 36 q4 -8 12 -8"/>
-      <path class="o n a-flapwing" ${VB(104, 90)} d="M104 88 q14 -6 22 6" style="transform-box:view-box;transform-origin:104px 90px"/>
-      <path class="o n" d="M80 124 v10 l-6 4 M80 134 l6 4 M104 124 v10 l-6 4 M104 134 l6 4"/>
-    </g>
-    <text class="lbl a-shake" x="160" y="104" font-size="30" text-anchor="middle">?!</text>
-  `),
+  <g fill="#3b2a1a"><circle class="a-twinkle" cx="26" cy="20" r="1.8"/><circle class="a-twinkle d2" cx="58" cy="30" r="1.4"/><circle class="a-twinkle d3" cx="150" cy="16" r="1.6"/><circle class="a-twinkle" cx="186" cy="34" r="1.4"/></g>
+  <g fill="#c9962e"><circle class="a-twinkle d2" cx="104" cy="14" r="2"/><circle class="a-twinkle" cx="110" cy="18" r="1.6"/><circle class="a-twinkle d3" cx="114" cy="12" r="1.8"/><circle class="a-twinkle d2" cx="108" cy="24" r="1.4"/><circle class="a-twinkle" cx="118" cy="20" r="1.5"/><circle class="a-twinkle d3" cx="100" cy="20" r="1.3"/></g>
+  <path class="o n a-glide" d="M150 50 q8 -6 16 0 q8 -6 16 0"/>
+  <g class="a-rock" style="transform-box:view-box;transform-origin:100px 110px">
+    <path class="o r" d="M92 40 Q118 60 108 96 L92 96 Z" style="fill-opacity:.85"/>
+    <path class="o r" d="M108 44 Q138 62 126 96 L110 96 Z" style="fill-opacity:.7"/>
+    <path class="o n" d="M92 36 V100 M108 40 V100"/>
+    <path class="o b" d="M40 100 Q100 116 160 100 L156 108 Q100 122 44 108 Z"/>
+    <path class="o b" d="M44 108 Q100 124 156 108 L152 114 Q100 128 48 114 Z" style="fill-opacity:.7"/>
+    <path class="o n" d="M160 100 q8 -4 10 -12 M40 100 q-6 -4 -8 -10"/>
+  </g>
+  <path class="o n a-swell" d="M0 120 q12 -8 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0" style="stroke:#7d9aa0"/>
+  <path class="o n a-swell d2" d="M-12 132 q12 -8 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0" style="stroke:#7d9aa0"/>
+`),
   13: svg(`
     <g class="a-spin" ${VB(100, 72)}>
       <circle class="o i" cx="100" cy="72" r="50"/>
@@ -556,17 +624,18 @@ const SKETCH = {
     <circle class="o r a-pulse" ${VB(150, 62)} cx="150" cy="62" r="8" style="transform-box:view-box;transform-origin:150px 62px"/>
   `),
   18: svg(`
-    <ellipse class="o b" cx="112" cy="82" rx="46" ry="25"/>
-    <ellipse class="o b" cx="88" cy="66" rx="28" ry="20"/>
-    <path class="o n thin" d="M70 58 q4 8 0 16 M80 52 q4 10 0 20 M92 50 q4 10 0 22 M104 54 q3 8 0 16" style="opacity:.7"/>
-    <g class="a-nod" style="transform-box:view-box;transform-origin:72px 80px">
-      <ellipse class="o i" cx="58" cy="88" rx="16" ry="14"/>
-      <path class="o n" d="M48 78 q-12 -8 -6 -20 M66 76 q6 -12 16 -12"/>
-      <circle cx="54" cy="86" r="2" fill="#f8efd9"/>
+    <line class="o thin" x1="14" y1="124" x2="190" y2="124"/>
+    <path class="o n a-tail" d="M166 70 q12 8 8 26" style="transform-box:view-box;transform-origin:166px 70px"/>
+    <path class="o i" d="M174 92 l-5 10 l6 -3 l3 6 l1 -11 Z" style="transform-box:view-box;transform-origin:166px 70px"/>
+    <g class="a-breathe" style="transform-box:view-box;transform-origin:100px 124px">
+      <path class="o b" d="M34 96 C30 86 34 74 44 70 C50 54 64 40 84 38 C100 36 112 46 120 56 C140 54 160 58 168 70 C174 80 172 94 164 100 L164 122 L156 122 L154 102 C140 106 126 106 114 104 L112 122 L104 122 L102 104 C92 104 84 100 78 98 L76 122 L68 122 L66 98 C60 104 52 110 44 108 C38 106 34 102 34 96 Z"/>
+      <path class="o i" d="M34 96 C30 86 34 74 44 70 C50 54 64 40 84 38 C100 36 112 46 118 56 C112 74 104 90 96 102 C86 100 76 98 68 96 C60 104 52 110 44 108 C38 106 34 102 34 96 Z" style="fill-opacity:.78"/>
+      <path class="o n thin" d="M70 46 q6 8 2 16 M84 42 q6 10 2 20 M98 46 q5 10 1 20 M108 52 q4 8 0 16 M60 58 q5 8 1 16" style="stroke:#8a6240"/>
+      <path d="M40 102 l-3 12 l6 -6 l2 9 l4 -11 l3 7 l2 -9" fill="#3b2a1a" stroke="#3b2a1a" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M46 72 C38 66 40 58 48 58" fill="none" stroke="#dcc69a" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="47" cy="82" r="2.4" fill="#f8efd9"/>
+      <circle cx="36" cy="94" r="1.6" fill="#f8efd9"/>
     </g>
-    <path class="o n" d="M86 104 v22 M102 106 v20 M128 104 v22 M144 100 v24" style="stroke-width:6"/>
-    <path class="o n a-tail" d="M158 78 q12 6 8 22" style="transform-box:view-box;transform-origin:158px 78px"/>
-    <line class="o thin" x1="20" y1="128" x2="186" y2="128"/>
   `),
   19: svg(`
     <path class="o n a-draw" d="M44 128 C40 80 56 44 80 46 C96 48 94 68 80 68 C72 68 70 60 76 56" style="stroke:#6f7a45;stroke-width:3.5"/>
@@ -627,6 +696,11 @@ const SKETCH = {
     <ellipse class="o i" cx="26" cy="86" rx="8" ry="6"/>
     <circle cx="40" cy="76" r="2.4" fill="#3b2a1a"/>
     <path class="o gy" d="M60 112 v14 h14 v-12 M108 114 v12 h14 v-14"/>
+    <rect class="o p" x="39" y="36" width="10" height="24" rx="2"/>
+    <path d="M41 36 v6 q2 3 3 0" fill="none" stroke="#a8442f" stroke-width="2" stroke-linecap="round"/>
+    <path class="o n thin" d="M44 36 v-4"/>
+    <path class="o g a-flicker" d="M44 32 C39 26 42 20 44 15 C46 20 49 26 44 32 Z" style="transform-box:view-box;transform-origin:44px 32px"/>
+    ${garland("M60 66 Q74 90 92 84 Q108 100 124 88 Q134 98 142 88", [[62, 72], [70, 82], [82, 86], [94, 86], [106, 92], [118, 92], [130, 92], [140, 88]])}
     <g class="a-drop">
       <path class="o b" d="M152 112 l12 -6 12 6 -12 6z"/><path class="o b" d="M152 112 v12 l12 6 v-12z"/><path class="o b" d="M176 112 v12 l-12 6 v-12z"/>
     </g>
@@ -635,17 +709,40 @@ const SKETCH = {
     </g>
   `),
   24: svg(`
-    <rect class="o r" x="58" y="64" width="84" height="64" rx="2"/>
-    <path class="o p" d="M48 66 L100 24 L152 66 Z"/>
-    <rect class="o i" x="122" y="28" width="12" height="22"/>
-    <rect class="o g a-lamp" x="72" y="78" width="20" height="18"/>
-    <rect class="o g a-lamp d2" x="108" y="78" width="20" height="18"/>
-    <rect class="o b" x="90" y="102" width="20" height="26"/>
-    <text class="lbl a-float" x="124" y="24" font-size="16">♪</text>
-    <text class="lbl a-float d2" x="134" y="22" font-size="14">♫</text>
-    <text class="lbl a-float d3" x="120" y="20" font-size="13">♪</text>
-    <text class="lbl a-float" x="40" y="96" font-size="16" style="animation-delay:.8s">♪</text>
-    <text class="lbl a-float d2" x="150" y="96" font-size="16" style="animation-delay:1.6s">♫</text>
+    <line class="o thin" x1="4" y1="128" x2="196" y2="128"/>
+    <g transform="translate(-16 28) scale(.78)">
+      <rect class="o r" x="58" y="64" width="84" height="64" rx="2"/>
+      <path class="o p" d="M48 66 L100 24 L152 66 Z"/>
+      <rect class="o i" x="122" y="28" width="12" height="22"/>
+      <rect class="o g a-lamp" x="72" y="78" width="20" height="18"/>
+      <rect class="o g a-lamp d2" x="108" y="78" width="20" height="18"/>
+      <rect class="o b" x="90" y="102" width="20" height="26"/>
+    </g>
+    <text class="lbl a-float" x="78" y="44" font-size="15">♪</text>
+    <text class="lbl a-float d2" x="88" y="40" font-size="13">♫</text>
+    <text class="lbl a-float d3" x="74" y="38" font-size="12">♪</text>
+    <path class="o n" d="M118 98 L128 106 M146 98 L136 106"/>
+    <path class="o n" d="M108 100 L100 110"/>
+    <path class="o r" d="M110 94 L104 118 L126 118 L120 94 Z"/>
+    <path class="o n" d="M110 118 v10 M120 118 v10"/>
+    <circle class="o sd" cx="115" cy="84" r="9"/>
+    <path class="o i" d="M105 88 Q103 72 115 72 Q127 72 125 88 L125 91 Q123 87 123 80 L107 80 Q107 87 105 91 Z"/>
+    <circle cx="112" cy="85" r="1.3" fill="#3b2a1a"/><circle cx="118" cy="85" r="1.3" fill="#3b2a1a"/>
+    <path class="o n thin" d="M112 89 q3 2 6 0"/>
+    <rect class="o" x="133" y="94" width="18" height="24" rx="3" style="fill:#7d9aa0"/>
+    <path class="o n" d="M136 118 v10 M148 118 v10 M151 98 L158 108"/>
+    <circle class="o sd" cx="142" cy="82" r="10"/>
+    <path class="o n thin" d="M136 76 q4 -4 9 -3" style="stroke:#f8efd9;stroke-width:2"/>
+    <circle cx="139" cy="81" r="1.3" fill="#3b2a1a"/><circle cx="145" cy="81" r="1.3" fill="#3b2a1a"/>
+    <path d="M137 87 q2.5 2.5 5 0 q2.5 2.5 5 0" fill="none" stroke="#3b2a1a" stroke-width="2.6" stroke-linecap="round"/>
+    <path class="o n a-tail" d="M160 112 q-6 -10 -2 -16" style="transform-box:view-box;transform-origin:160px 112px"/>
+    <ellipse class="o p" cx="174" cy="114" rx="15" ry="8"/>
+    <ellipse class="o b" cx="170" cy="112" rx="6" ry="4"/>
+    <path class="o n" d="M164 120 v8 M184 120 v8"/>
+    <circle class="o p" cx="188" cy="104" r="8"/>
+    <ellipse class="o b" cx="183" cy="104" rx="3.5" ry="6"/>
+    <circle cx="190" cy="103" r="1.3" fill="#3b2a1a"/>
+    <circle cx="195" cy="107" r="1.8" fill="#3b2a1a"/>
   `)
 };
 
@@ -656,12 +753,12 @@ const yt = (id) => `https://www.youtube.com/watch?v=${id}`;
 const ytSearch = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
 
 const DAYS = [
-  { d: 1, c: "NZ", title: "The little label from Christchurch",
-    body: [],
-    video: { song: "The Chills, “Pink Frost” (1984)", url: "https://www.nzonscreen.com/title/pink-frost-1984", where: "NZ On Screen", q: "The Chills Pink Frost" } },
-  { d: 2, c: "AU", title: "Friday on My Mind",
-    body: [],
-    video: { song: "The Easybeats, “Friday on My Mind” (1966)", url: yt("dnqxbdnzlhw"), q: "The Easybeats Friday on My Mind 1966" } },
+  { d: 1, c: "NZ", title: "NZ mostly has music and cool birds",
+    body: ["Obviously the kiwi, but also the kākāpō, the chunkiest, flightless-est parrot. “Owl-faced soft-feather” for its Latin name, “night parrot” for its Māori one."],
+    video: { song: "", url: yt("xQKYUbYGJwE"), q: "" } },
+  { d: 2, c: "NZ", title: "Christchurch's Little Big Label",
+    body: ["Flying Nun = treasure chest."],
+    video: { song: "The Bats, “The Black & the Blue”", url: yt("c_Dk8R2Pbw0"), q: "" } },
   { d: 3, c: "AU", title: "The animal nobody believed in",
     body: ["When the first platypus specimen reached Britain in 1799, the zoologist George Shaw suspected a hoax, and with reason: stitched-together “specimens” from far-off lands were common at the time. He reportedly checked the pelt for stitches. There were none.",
            "Platypuses are smaller than most people imagine. Adult males reach roughly 50 to 60 cm including the tail, and females are smaller. They lay eggs, yet they also make milk, which oozes from patches on the skin because they have no nipples. Under UV light, their fur glows blue-green.",
@@ -670,23 +767,21 @@ const DAYS = [
   { d: 4, c: "NZ", title: "Slice of Heaven",
     body: [],
     video: { song: "Dave Dobbyn with Herbs, “Slice of Heaven” (1986)", url: yt("M0pWejAnLUQ"), q: "Dave Dobbyn Herbs Slice of Heaven" } },
-  { d: 5, c: "NZ", title: "The 270-metre petition",
-    body: ["In 1893, New Zealand became the first self-governing country to give all women the vote in national elections. The campaign, led by Kate Sheppard, gathered a petition of nearly 32,000 signatures.",
-           "The sheets were glued end to end into a roll about 270 metres long. When it was presented to Parliament, it was unrolled down the length of the debating chamber with a theatrical thump.",
-           "The law passed that September, and women voted for the first time just ten weeks later. Kate Sheppard is now on the $10 note, and since 2014 the green “cross now” figure at eight pedestrian crossings around Parliament in Wellington has been a little Kate Sheppard instead of the usual green man."],
-    video: { label: "Lil dose of feminism", song: "", url: yt("gwauucgab5Y"), q: "Kate Sheppard suffrage New Zealand" } },
-  { d: 6, c: "AU", title: "The town that lives underground",
-    body: ["In Western Australia's Pilbara, iron ore rolls to the coast on trains about 2.4 km long with no driver on board, run from an operations centre in Perth more than 1,500 km away. Rio Tinto calls it the world's biggest robot.",
-           "Mining's oddest legacy is further east, in the South Australian outback. Coober Pedy was founded in 1915 and still supplies most of the world's gem-quality opal. Summer days there often pass 45 °C, so about half the town lives underground in “dugouts” carved into the sandstone, where it stays around 23 °C all year.",
-           "There are underground churches, an underground bookshop and underground hotels. In the 1960s and 70s, people extended their homes the same way they dug their mines: with explosives, pickaxes and shovels. The town's name is often translated as “white man in a hole”."] },
+  { d: 5, c: "NZ", title: "Outer Space",
+    body: ["NZ apparently has excellent stars, 0 real space programmes and a bunch of dark sky reserves to see planets and the old Milky Way. They must also have excellent observatories, good spot to join a few space clubs."],
+    video: { song: "The 3Ds, “Outer Space”", url: yt("ePvmxGA2vqU"), q: "" } },
+  { d: 6, c: "NZ", title: "Hellhole of the Pacific",
+    body: ["Not sure what is the matter with this kid but it's catchy."],
+    video: { song: "Greatsouth, “Hellhole of the Pacific”", url: yt("GP_yKQrRMWk"), q: "" } },
   { d: 7, c: "NZ", title: "The Canterbury Panther",
     body: ["For decades, people in Canterbury have reported a large black cat prowling the hills. One popular origin story says a pregnant puma escaped from a ship unloading animals in 1915 and was last seen running towards the Port Hills. Officials supposedly assumed it wouldn't survive the winter.",
            "In 1977 a Kaiapoi resident reported a tiger outside her home, and a search party went out with help from Orana Wildlife Park. All their big cats were accounted for. Sceptics say the sightings are just unusually large feral cats.",
-           "Believers keep seeing it anyway. One person remembers a pitch-black shape slinking along a ridgeline near Cave, inland from Timaru, half the size of the cows running away from it. Another saw a huge black cat on a hillside driving north from Hanmer Springs."] },
-  { d: 8, c: "NZ", title: "The Christmas tree that grows on cliffs",
-    body: ["The pōhutukawa is New Zealand's Christmas tree. Its crimson flowers bloom right around December, so the coastlines turn red just in time.",
-           "In Māori tradition, spirits of the dead leave the land at Cape Rēinga by sliding down the roots of an ancient pōhutukawa clinging to the cliff."],
-    video: { label: "Plant geek explains", song: "", url: "https://youtu.be/KxT6Cijvu0Q", q: "pohutukawa New Zealand Christmas tree" } },
+           "Believers keep seeing it anyway. One person remembers a pitch-black shape slinking along a ridgeline near Cave, inland from Timaru, half the size of the cows running away from it. Another saw a huge black cat on a hillside driving north from Hanmer Springs."],
+    video: { song: "", url: yt("Z_wUnq5CH2c"), q: "" } },
+  { d: 8, c: "NZ", title: "The river that is a person",
+    body: ["In 2017 New Zealand passed a law that made the Whanganui River a legal person, with its own rights, powers and duties. It was the first river in the world to be recognised that way.",
+           "It came after more than a century of struggle by the Whanganui iwi, whose relationship with the river goes back many generations. Their saying sums it up: <i>Ko au te awa, ko te awa ko au</i>. I am the river, and the river is me.",
+           "The river now has two human guardians who speak on its behalf, one appointed by the iwi and one by the Crown."] },
   { d: 9, c: "NZ", title: "One hill, 85 letters",
     body: ["A hill in Hawke's Bay has one of the longest place names in the world: <span class=\"longname\">Taumata&shy;whakatangi&shy;hangakoauau&shy;otamatea&shy;turipukakapiki&shy;maungahoronuku&shy;pokaiwhenua&shy;kitanatahu</span>.",
            "Roughly, it means the summit where Tamatea, the man with big knees who climbed and swallowed mountains, played his flute to his loved one. Locals usually just call it Taumata."] },
@@ -697,9 +792,10 @@ const DAYS = [
     body: ["In late 1932, about 20,000 emus descended on farmland in Western Australia, and the government sent in soldiers with two Lewis machine guns.",
            "It went badly. The emus scattered into small groups, ran fast, and seemed to shrug off bullets. Commander Major G.P.W. Meredith later admired them, saying an army with their bullet-carrying capacity could take on anyone.",
            "By his count, nearly 10,000 rounds were fired for fewer than 1,000 confirmed kills, and the operation was withdrawn. History has generally recorded the emus as the winners."] },
-  { d: 12, c: "NZ", title: "Crazy? Yes! Dumb? No!",
-    body: [],
-    video: { song: "The Mint Chicks", url: "https://www.youtube.com/channel/UCd90aAZ63yk_ArI4XHMohwQ", embedSrc: "https://www.youtube-nocookie.com/embed/videoseries?list=UUd90aAZ63yk_ArI4XHMohwQ", q: "The Mint Chicks Crazy Yes Dumb No" } },
+  { d: 12, c: "NZ", title: "The original explorers",
+    body: ["Long before Tasman or Cook, Polynesian navigators were crossing thousands of kilometres of open Pacific in double-hulled waka, without compass or chart.",
+           "They read the star paths, which change with the seasons. They felt the ocean swells under the hull, where certain distortions are the first sign that land is near. And they watched birds and clouds. Aotearoa is often translated as “land of the long white cloud”, which may be how it first looked from the sea.",
+           "The ancestors of Māori arrived around 700 to 800 years ago, making New Zealand the last significant landmass on Earth to be settled by people."] },
   { d: 13, c: "NZ", title: "True Colours",
     body: [],
     video: { song: "Split Enz, True Colours (1980)", url: yt("wiqBlKnb91A"), q: "Split Enz I Got You" } },
@@ -720,10 +816,10 @@ const DAYS = [
     body: [],
     video: { song: "The Phoenix Foundation, “Buffalo” (2010)", url: "https://www.nzonscreen.com/all-music-videos/buffalo-2010/", where: "NZ On Screen", q: "The Phoenix Foundation Buffalo" } },
   { d: 19, c: "NZ", title: "The messy house",
-    body: [],
+    body: ["So confusing!"],
     video: { song: "Marlon Williams, Te Whare Tīwekaweka (2025)", url: yt("pMMhLbxiqJ4"), q: "Marlon Williams Te Whare Tiwekaweka" } },
   { d: 20, c: "NZ", title: "New Zealand's fourth most popular folk duo",
-    body: [],
+    body: ["This is even more confusing!"],
     video: { song: "Flight of the Conchords", url: yt("WUAcN9UCnbU"), q: "Flight of the Conchords Inner City Pressure" } },
   { d: 21, c: "NZ", title: "Beautiful Collision",
     body: ["Bit of NZ nostalgia, and the best cars in their videos."],
@@ -731,8 +827,9 @@ const DAYS = [
   { d: 22, c: "NZ", title: "Apple Pie Bed",
     body: [],
     video: { song: "Lawrence Arabia, “Apple Pie Bed” (2009)", url: yt("JcO-zlLXSrw"), q: "Lawrence Arabia Apple Pie Bed" } },
-  { d: 23, c: "AU", title: "Cubes",
-    body: ["Wombats produce cube-shaped poo, the only animal known to do so. Researchers who worked out how the wombat gut shapes the cubes won an Ig Nobel Prize in 2019."] },
+  { d: 23, c: "NZ", title: "Stuck Here for Days",
+    body: ["Fun fact: wombats produce cube-shaped poo, the only animal known to do so. Researchers who worked out how the wombat gut shapes the cubes won an Ig Nobel Prize in 2019."],
+    video: { song: "The Datsuns, “Stuck Here for Days” (2006)", url: "https://www.nzonscreen.com/all-music-videos/stuck-here-for-days-2006/", where: "NZ On Screen", q: "" } },
   { d: 24, c: "NZ", title: "Safe travels, Casey!",
     body: ["Have the best time ever. Can't wait to see you again."],
     video: { song: "Crowded House, “Don't Dream It's Over” (1986)", url: yt("J9gKyRmic20"), q: "Crowded House Don't Dream It's Over official video" } }
@@ -740,28 +837,28 @@ const DAYS = [
 
 const FIG = {
   1: "Fig. I · vinyl, 33⅓ rpm · 1 revolution = 1.8 s",
-  2: "Fig. II · suitcases: 1 · guitars: 1 · hits: 1+",
+  2: "Fig. II · Flying Nun Records · Christchurch · est. 1981",
   3: "Fig. III · Ornithorhynchus anatinus · UV glow: blue-green",
   4: "Fig. IV · pie, one slice · halo: confirmed",
-  5: "Fig. V · petition ≈ 270 m · signatures ≈ 32,000",
-  6: "Fig. VI · surface 45 °C · dugout 23 °C · Δ = 22 °C",
+  5: "Fig. V · light pollution: minimal · space programmes: 0",
+  6: "Fig. VI · explorer, compact · hat: pith · tune: catchy",
   7: "Fig. VII · Puma concolor? · status: unconfirmed",
-  8: "Fig. VIII · Metrosideros excelsa · flowers: December",
+  8: "Fig. VIII · Te Awa Tupua · ≈ 290 km · legal person since 2017",
   9: "Fig. IX · letters: 85 · hills: 1",
   10: "Fig. X · Dacelo novaeguineae · riff: disputed",
   11: "Fig. XI · Dromaius novaehollandiae · top speed ≈ 50 km/h",
-  12: "Fig. XII · chick, mint · awards: 5",
+  12: "Fig. XII · waka hourua · instruments: stars, swells, birds",
   13: "Fig. XIII · vinyl, laser-etched · 1980",
   14: "Fig. XIV · oil: midnight · beds: burning",
   15: "Fig. XV · weeks at No. 1: 12 · NZ record",
   16: "Fig. XVI · poi × 2 · language: te reo Māori",
   17: "Fig. XVII · Solanum tuberosum vs. the atom",
-  18: "Fig. XVIII · Bison? Buffalo? · album No. 4",
+  18: "Fig. XVIII · Bison bison · album No. 4",
   19: "Fig. XIX · koru · guitar · chart position: 1",
   20: "Fig. XX · synthesizer × 1 · folk duo rank: 4th",
   21: "Fig. XXI · two bodies · collision: beautiful",
   22: "Fig. XXII · pie : bed = 1 : 1",
-  23: "Fig. XXIII · Vombatus ursinus · output: cubic",
+  23: "Fig. XXIII · The Datsuns · Vombatus ursinus · output: cubic",
   24: "Fig. XXIV · destination: everywhere · ETA: soon"
 };
 // ---------- Unlock logic ----------
@@ -833,33 +930,27 @@ function openCard(day, trigger) {
     const song = e.video.song ? `<p class="alt song">${e.video.song}</p>` : "";
     const src = e.video.embedSrc || (id ? `https://www.youtube-nocookie.com/embed/${id}` : null);
     if (EMBED && src) {
-      video = `<div class="player"><iframe src="${src}" title="${(e.video.label || e.video.song || e.title).replace(/"/g, "&quot;")}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>${song}
-      <div class="watch"><a class="alt" href="${e.video.url}" target="_blank" rel="noopener">Open on YouTube</a><a class="alt" href="${ytSearch(e.video.q)}" target="_blank" rel="noopener">Not playing? Search YouTube</a></div>`;
+      video = `<div class="player"><iframe src="${src}" title="${(e.video.label || e.video.song || e.title).replace(/"/g, "&quot;")}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>${song}`;
     } else {
-      video = `<div class="watch">
-      <a class="btn" href="${e.video.url}" target="_blank" rel="noopener">${label}</a>
-      <a class="alt" href="${ytSearch(e.video.q)}" target="_blank" rel="noopener">Not playing? Search YouTube</a>
-    </div>${song}`;
+      video = `<div class="watch"><a class="btn" href="${e.video.url}" target="_blank" rel="noopener">${label}</a></div>${song}`;
     }
   }
   const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV"];
   document.getElementById("card").innerHTML = `
     <button class="x" type="button" id="xBtn" aria-label="Close">×</button>
     <div class="frame">
-      <div class="plate-no">Plate ${ROMAN[day]} · ${day} December</div>
+      <div class="plate-no">${day} December</div>
       <div class="art" title="Tap me">${SKETCH[day]}</div>
       <div class="fig" id="fig"></div>
       <h2 id="cardTitle">${e.title}</h2>
       <div class="body">${e.body.map((p) => `<p>${p}</p>`).join("")}</div>
       ${video}
-      <button class="close" type="button" id="closeBtn">Close the plate</button>
     </div>`;
   const ov = document.getElementById("overlay");
   ov.classList.add("show");
   ov.scrollTop = 0;
-  document.getElementById("closeBtn").focus();
-  document.getElementById("closeBtn").addEventListener("click", closeCard);
   document.getElementById("xBtn").addEventListener("click", closeCard);
+  document.getElementById("xBtn").focus();
   document.body.classList.add("modal-open");
   const card = document.getElementById("card");
   card.classList.add("live");
@@ -916,8 +1007,116 @@ document.getElementById("rose").addEventListener("click", () => {
     render();
   }
 });
+
+// ---------- Wandering critters ----------
+const CRITTER_SVG = {
+  emu: svg(`
+    <g class="a-peer" style="transform-box:view-box;transform-origin:76px 70px">
+      <path class="o n" d="M74 66 C64 46 62 32 60 22"/>
+      <ellipse class="o b" cx="58" cy="20" rx="11" ry="8"/>
+      <path class="o i" d="M48 18 L36 22 L48 24 Z"/>
+      <circle cx="57" cy="17" r="2.2" fill="#f8efd9"/>
+      <path class="o r" d="M60 11 L49 3 L50 15 Z"/><path class="o r" d="M60 11 L71 3 L70 15 Z"/><circle class="o r" cx="60" cy="11" r="3"/>
+    </g>
+    <ellipse class="o b" cx="108" cy="78" rx="42" ry="28"/>
+    <path class="o n thin" d="M80 70 q4 10 0 20 M96 62 q4 12 0 26 M112 60 q4 14 0 30 M128 64 q4 12 0 24 M142 70 q3 8 0 16"/>
+    ${garland("M66 44 Q72 60 82 62 Q98 80 114 70 Q128 86 146 74", [[68, 50], [76, 59], [88, 66], [100, 72], [112, 70], [124, 78], [136, 79], [146, 74]])}
+    <path class="o n a-leg" d="M98 104 L92 132 L82 134 M92 132 L98 134" style="transform-box:view-box;transform-origin:98px 104px"/>
+    <path class="o n a-leg d-half" d="M120 104 L130 130 L120 134 M130 130 L138 134" style="transform-box:view-box;transform-origin:120px 104px"/>
+  `),
+  platypus: svg(`
+    <g class="a-tail" style="transform-box:view-box;transform-origin:140px 90px">
+      <ellipse class="o b" cx="158" cy="92" rx="26" ry="11" transform="rotate(8 158 92)"/>
+      <path class="o thin n" d="M142 88 l30 6 M145 96 l26 3"/>
+    </g>
+    <ellipse class="o b" cx="100" cy="84" rx="52" ry="26"/>
+    <path class="o i" d="M54 72 C30 66 12 72 12 82 C12 92 30 96 54 92 Z"/>
+    <circle cx="62" cy="74" r="3" fill="#3b2a1a"/>
+    <path class="o r" d="M50 64 C54 46 68 34 88 38 C80 46 80 54 84 62 Z"/><path d="M50 64 Q68 56 86 62" fill="none" stroke="#f8efd9" stroke-width="6" stroke-linecap="round"/><path d="M50 64 Q68 56 86 62" fill="none" stroke="#3b2a1a" stroke-width="1" opacity=".5"/><circle class="o p" cx="88" cy="38" r="4.5"/>
+    <g class="a-step"><path class="o b" d="M70 106 l-8 18 h22 l-6 -16"/></g>
+    <g class="a-step d2"><path class="o b" d="M120 106 l-4 18 h22 l-8 -18"/></g>
+  `),
+  wombat: svg(`
+    <ellipse class="o gy" cx="90" cy="88" rx="52" ry="30"/>
+    <circle class="o gy" cx="44" cy="80" r="22"/>
+    <ellipse class="o b a-ear" cx="34" cy="60" rx="6" ry="9" transform="rotate(-20 34 60)"/>
+    <ellipse class="o b" cx="52" cy="58" rx="6" ry="9" transform="rotate(15 52 58)"/>
+    <ellipse class="o i" cx="26" cy="86" rx="8" ry="6"/>
+    <circle cx="40" cy="76" r="2.4" fill="#3b2a1a"/>
+    <path class="o gy" d="M60 112 v14 h14 v-12 M108 114 v12 h14 v-14"/>
+    <rect class="o p" x="39" y="36" width="10" height="24" rx="2"/>
+    <path d="M41 36 v6 q2 3 3 0" fill="none" stroke="#a8442f" stroke-width="2" stroke-linecap="round"/>
+    <path class="o n thin" d="M44 36 v-4"/>
+    <path class="o g a-flicker" d="M44 32 C39 26 42 20 44 15 C46 20 49 26 44 32 Z" style="transform-box:view-box;transform-origin:44px 32px"/>
+    ${garland("M60 66 Q74 90 92 84 Q108 100 124 88 Q134 98 142 88", [[62, 72], [70, 82], [82, 86], [94, 86], [106, 92], [118, 92], [130, 92], [140, 88]])}
+  `)
+};
+
+function runCritter(kind) {
+  const el = document.createElement("div");
+  el.className = "critter";
+  el.setAttribute("aria-hidden", "true");
+  el.innerHTML = CRITTER_SVG[kind];
+  document.body.appendChild(el);
+  const W = window.innerWidth;
+  const cw = el.getBoundingClientRect().width;
+  const start = W + 10, mid = W / 2 - cw / 2, exit = -cw - 30;
+  const segs = [];
+  const line = (x0, x1, speed, bob, step) => ({
+    dur: Math.abs(x1 - x0) / speed * 1000,
+    step,
+    at: (t) => ({ x: x0 + (x1 - x0) * t, y: -Math.abs(Math.sin(t * Math.abs(x1 - x0) / 18)) * bob })
+  });
+  if (kind === "emu") {
+    segs.push(line(start, mid, 90, 2, ".45s"));
+    segs.push({ dur: 2000, pause: true, at: () => ({ x: mid, y: 0 }),
+      tick: (t) => el.classList.toggle("peering", (t > 0.1 && t < 0.4) || (t > 0.6 && t < 0.9)) });
+    segs.push(line(mid, exit, 650, 5, ".14s"));
+  } else if (kind === "platypus") {
+    const r = Math.min(60, W / 6), cx = mid;
+    segs.push(line(start, cx, 110, 1.5, ".3s"));
+    segs.push({ dur: 4200, step: ".22s",
+      at: (t) => { const a = t * Math.PI * 4; return { x: cx - Math.sin(a) * r, y: -(r - Math.cos(a) * r) * 0.6 }; } });
+    segs.push(line(cx, exit, 130, 1.5, ".3s"));
+  } else {
+    const dist = start - exit, speed = 170;
+    segs.push({ dur: dist / speed * 1000,
+      at: (t) => { const x = start - dist * t; const hop = Math.abs(Math.sin((start - x) / 110 * Math.PI)); return { x, y: -hop * 55, squash: hop < 0.15 }; } });
+  }
+  let i = 0, t0 = null, lastX = start;
+  function frame(now) {
+    if (!segs[i]) { el.remove(); return; }
+    const sg = segs[i];
+    if (t0 === null) {
+      t0 = now;
+      el.classList.toggle("paused", !!sg.pause);
+      if (sg.step) el.style.setProperty("--step", sg.step);
+    }
+    const t = Math.min(1, (now - t0) / sg.dur);
+    const p = sg.at(t);
+    if (sg.tick) sg.tick(t);
+    const dx = p.x - lastX;
+    const flip = dx > 0.05 ? -1 : 1;
+    if (Math.abs(dx) > 0.05) el.dataset.flip = flip;
+    const f = Number(el.dataset.flip || 1);
+    const sq = p.squash ? " scale(1.08, .9)" : "";
+    el.style.transform = `translate(${p.x}px, ${p.y}px) scaleX(${f})${sq}`;
+    lastX = p.x;
+    if (t >= 1) { i++; t0 = null; el.classList.remove("peering"); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function critterVisit() {
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) return;
+  const kinds = ["emu", "platypus", "wombat"];
+  setTimeout(() => runCritter(kinds[Math.floor(Math.random() * kinds.length)]), 700);
+}
+
 function toggleChaos() {
   const on = document.body.classList.toggle("chaos");
+  if (on) ["emu", "platypus", "wombat"].forEach((k, n) => setTimeout(() => runCritter(k), n * 900));
   toast(on ? "Chaos mode on. Science has gone too far." : "Chaos mode off. Order restored.");
 }
 const KONAMI = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
@@ -936,6 +1135,7 @@ try {
   console.log("%cKia ora, fellow nerd.", "font: italic 20px Georgia; color: #a8442f");
   console.log("%cSpecimens: 24. Seals: wax. Try ↑ ↑ ↓ ↓ ← → ← → B A, or hold the compass.", "font: 13px monospace; color: #3b2a1a");
 } catch (e) {}
+critterVisit();
 window.addEventListener("hashchange", render);
 render();
 // Refresh at midnight so a page left open unlocks the next door
